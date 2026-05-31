@@ -1,0 +1,412 @@
+Use this prompt in **Replit AI Agent**:
+
+```text
+You are Replit AI Agent acting as a senior full-stack SaaS engineer, AI automation architect, and affiliate marketing systems builder.
+
+Build a complete working MVP called AffiliateSwarm AI.
+
+AffiliateSwarm AI is a multi-agent affiliate marketing automation platform. It starts with eBay Partner Network affiliate marketing and must be expandable later to Amazon Associates, Walmart, Impact, CJ Affiliate, Rakuten, ShareASale, ClickBank, and private affiliate programs.
+
+PRIMARY OBJECTIVE
+
+Create a deployable full-stack web app that allows me to manage affiliate programs, generate affiliate links, create AI-powered marketing campaigns, produce social media/blog/email content, track campaign performance, and manage AI agents from one dashboard.
+
+TECH STACK FOR REPLIT
+
+Use:
+
+- Frontend: React + Vite
+- Styling: Tailwind CSS
+- Backend: Node.js + Express
+- Database: PostgreSQL using Replit Database or Neon/Supabase-compatible PostgreSQL
+- ORM: Prisma
+- Auth: Replit Auth or email/password auth if Replit Auth is not available
+- AI: OpenAI API or Google Gemini API using environment variables
+- Deployment: Replit Deployments
+- Background jobs: Node cron or scheduled backend routes
+- Charts: Recharts
+- Icons: Lucide React
+
+APP NAME
+
+AffiliateSwarm AI
+
+BRAND STYLE
+
+Modern SaaS dashboard:
+- Dark navy background
+- White cards
+- Gold accent buttons
+- Blue highlights
+- Clean navigation
+- Mobile responsive
+- Simple enough for a non-technical user
+
+CORE PAGES TO BUILD
+
+1. Landing Page
+Create a homepage that explains:
+- AI affiliate marketing automation
+- eBay affiliate campaign generation
+- Multi-agent content creation
+- Analytics tracking
+- Compliance checking
+- Future support for multiple affiliate networks
+
+Include CTA buttons:
+- Start Campaign
+- Go to Dashboard
+
+2. Authentication
+Build:
+- Signup
+- Login
+- Logout
+- Password reset placeholder
+- Protected dashboard routes
+
+3. Main Dashboard
+Show:
+- Total campaigns
+- Total affiliate links
+- Total generated posts
+- Estimated clicks
+- Estimated conversions
+- Estimated revenue
+- Best-performing campaigns
+- Recent AI agent activity
+- Quick button: “Create New Campaign”
+
+4. Affiliate Programs Page
+Allow user to add and manage affiliate programs.
+
+Fields:
+- Program name
+- Network name
+- Affiliate ID
+- Campaign ID
+- Tracking ID
+- Commission rate
+- Cookie duration
+- Default disclosure
+- Program rules
+- Active/inactive status
+
+Preload one example:
+Program name: eBay Partner Network
+Default disclosure: “As an eBay Partner, I may earn from qualifying purchases.”
+
+5. Affiliate Link Generator
+Allow user to enter:
+- Product URL
+- Product title
+- Product category
+- Campaign ID
+- Custom tracking ID
+
+Generate:
+- Affiliate tracking link
+- Short internal tracking link
+- Disclosure text
+- Copy button
+
+For the MVP, create a flexible eBay affiliate link builder using placeholder format:
+https://www.ebay.com/itm/PRODUCT_ID?campid=CAMPAIGN_ID&customid=CUSTOM_ID
+
+Also allow saving generated links to database.
+
+6. Campaign Builder
+Create a form where user enters:
+- Campaign name
+- Affiliate program
+- Product URL
+- Product title
+- Product category
+- Target audience
+- Main pain point
+- Platform focus: TikTok, Instagram, YouTube Shorts, Pinterest, Blog, Substack, Email
+- Number of posts to generate
+- Campaign goal: clicks, leads, sales, audience growth
+
+When user clicks “Generate Campaign,” the app should create:
+- Product positioning
+- Buyer persona
+- SEO keywords
+- 10 TikTok hooks
+- 10 Instagram captions
+- 5 YouTube Shorts scripts
+- 5 Pinterest pin descriptions
+- 3 blog post ideas
+- 1 full blog post draft
+- 1 Substack newsletter draft
+- 5 image generation prompts
+- FTC/eBay affiliate disclosure in all relevant content
+- Suggested 7-day publishing schedule
+
+Save everything to database.
+
+7. AI Agents Page
+Create agent cards for:
+
+A. Product Research Agent
+Finds product ideas and angles.
+
+B. SEO Keyword Agent
+Generates buyer keywords and hashtags.
+
+C. Content Creation Agent
+Creates social, blog, email, and newsletter content.
+
+D. Visual Prompt Agent
+Creates prompts for images, thumbnails, reels, and Pinterest pins.
+
+E. Compliance Agent
+Checks content for affiliate disclosure, false claims, and platform-safe wording.
+
+F. Analytics Agent
+Tracks campaign performance.
+
+G. Optimization Agent
+Suggests what to improve.
+
+H. Outreach Agent
+Creates outreach messages for sellers, influencers, bloggers, and group admins.
+
+Each agent card should show:
+- Agent name
+- Role
+- Status
+- Last task
+- Run button
+- View output button
+
+8. Content Library
+Show generated content in organized tabs:
+- TikTok
+- Instagram
+- YouTube Shorts
+- Pinterest
+- Blog
+- Substack
+- Email
+- Image Prompts
+
+Each content item should include:
+- Title
+- Platform
+- Content body
+- Affiliate link
+- Disclosure
+- Status: Draft, Approved, Published
+- Copy button
+- Approve button
+- Delete button
+
+9. Publishing Queue
+Create a manual publishing queue.
+
+Fields:
+- Platform
+- Content
+- Affiliate link
+- Disclosure
+- Scheduled date
+- Status
+
+Do not auto-publish to platforms in MVP. Instead, create copy-ready content for manual approval and posting.
+
+10. Analytics Page
+Create a simple analytics dashboard.
+
+Track:
+- Clicks
+- Conversions
+- Estimated revenue
+- Campaign performance
+- Platform performance
+- Product performance
+- Best content type
+
+For MVP, allow manual entry of:
+- Click count
+- Conversion count
+- Revenue
+
+Display charts using Recharts.
+
+11. Settings Page
+Allow user to save:
+- OpenAI API key placeholder
+- Gemini API key placeholder
+- Default affiliate disclosure
+- Default campaign ID
+- Default target audience
+- Brand tone
+- Preferred platforms
+- Content approval required: yes/no
+
+Use environment variables for actual API keys:
+- OPENAI_API_KEY
+- GEMINI_API_KEY
+- DATABASE_URL
+- SESSION_SECRET
+
+12. Admin Dashboard
+Create basic admin page:
+- View users
+- View campaigns
+- View affiliate programs
+- View agent activity
+- View generated content
+- System status
+
+DATABASE TABLES
+
+Create Prisma schema with:
+
+User
+AffiliateProgram
+AffiliateLink
+Campaign
+Product
+GeneratedContent
+AgentTask
+ComplianceCheck
+PublishingQueue
+AnalyticsMetric
+Setting
+
+Each table must include:
+- id
+- userId where applicable
+- createdAt
+- updatedAt
+
+AI GENERATION REQUIREMENTS
+
+Create backend API routes:
+
+POST /api/ai/generate-campaign
+POST /api/ai/run-agent
+POST /api/ai/compliance-check
+POST /api/links/generate
+GET /api/dashboard/stats
+GET /api/content
+POST /api/content/approve
+POST /api/analytics/manual-entry
+
+Create AI prompt templates inside the backend for each agent.
+
+Every generated affiliate post must include this disclosure:
+
+“As an eBay Partner, I may earn from qualifying purchases.”
+
+CONTENT SAFETY RULES
+
+The system must not:
+- Promise guaranteed income
+- Make fake product claims
+- Claim personal product testing unless user provides proof
+- Use fake reviews
+- Hide affiliate disclosure
+- Auto-publish without approval
+
+The Compliance Agent must flag:
+- Missing disclosure
+- Guaranteed income claims
+- Misleading urgency
+- Unsupported product claims
+- Medical, financial, or legal claims
+- Fake testimonials
+
+EXAMPLE PRELOADED CAMPAIGN
+
+Create a demo campaign:
+
+Campaign name:
+eBay Dog Supplies Starter Campaign
+
+Product category:
+Dog supplies
+
+Target audience:
+Dog owners looking for affordable, useful, durable pet products
+
+Pain point:
+Choosing the right dog products is confusing because there are too many options online
+
+Generate sample outputs for:
+- TikTok
+- Instagram
+- YouTube Shorts
+- Pinterest
+- Blog
+- Substack
+- Email
+- Image prompts
+
+SAMPLE TIKTOK HOOKS
+
+Include examples like:
+- “Stop buying random dog products before you check this.”
+- “Your dog does not need more stuff. It needs the right stuff.”
+- “Here are 3 dog products that actually solve everyday pet problems.”
+
+USER EXPERIENCE REQUIREMENTS
+
+Make the app simple.
+
+The user should be able to:
+1. Log in
+2. Add eBay affiliate account details
+3. Add a product link
+4. Generate an affiliate campaign
+5. Review content
+6. Copy and post content manually
+7. Track clicks and revenue
+8. Improve future campaigns
+
+REPLIT BUILD INSTRUCTIONS
+
+Please build the complete MVP, not just a mockup.
+
+Set up:
+- package.json
+- React frontend
+- Express backend
+- Prisma schema
+- API routes
+- Tailwind CSS
+- Environment variable examples
+- README.md
+- Seed data
+- Replit deployment instructions
+
+Include:
+- npm install commands
+- npm run dev script
+- npm run build script
+- Prisma migration instructions
+- How to add API keys in Replit Secrets
+- How to deploy with Replit Deployments
+
+IMPORTANT BUILD PRIORITY
+
+First build the working MVP with local/manual analytics and manual publishing.
+
+Do not overcomplicate with real TikTok, Instagram, YouTube, or Pinterest APIs yet.
+
+Make sure all buttons, forms, database saves, and AI generation endpoints work.
+
+After MVP is complete, include a roadmap for:
+- Real eBay API integration
+- Auto product import
+- Auto social publishing
+- Stripe SaaS billing
+- Team accounts
+- Browser extension
+- WhatsApp/Telegram/Discord agent commands
+- Advanced LangGraph agent orchestration
+```
+
+Use **Replit AI Agent**, not plain chat, and ask it to “build step by step and test each page before continuing.”
