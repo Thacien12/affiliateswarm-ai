@@ -1,0 +1,1 @@
+- [AffiliateSwarm Architecture](affiliateswarm-arch.md) — key decisions for credential encryption, agent defaults, userId, API base URL pattern in web pages

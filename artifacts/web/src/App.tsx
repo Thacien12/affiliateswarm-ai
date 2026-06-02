@@ -15,6 +15,11 @@ import { Links } from "@/pages/Links";
 import { Programs } from "@/pages/Programs";
 import { Publishing } from "@/pages/Publishing";
 import { Settings } from "@/pages/Settings";
+import { ProductScout } from "@/pages/ProductScout";
+import { CredentialVault } from "@/pages/CredentialVault";
+import { SocialConnections } from "@/pages/SocialConnections";
+import { ApprovalCenter } from "@/pages/ApprovalCenter";
+import { AgentTraining } from "@/pages/AgentTraining";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +36,11 @@ function Router() {
       <Route path="/programs" component={Programs} />
       <Route path="/publishing" component={Publishing} />
       <Route path="/settings" component={Settings} />
+      <Route path="/product-scout" component={ProductScout} />
+      <Route path="/credentials" component={CredentialVault} />
+      <Route path="/social" component={SocialConnections} />
+      <Route path="/approvals" component={ApprovalCenter} />
+      <Route path="/agent-training" component={AgentTraining} />
       <Route component={NotFound} />
     </Switch>
   );
