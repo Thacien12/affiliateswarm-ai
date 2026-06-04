@@ -8,8 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
-const API = (p: string) => `${BASE}/api${p}`;
+const API = (p: string) => `/api${p}`;
 
 const AUTOMATION_LEVELS = [
   { value: 'manual', label: 'Manual Only', desc: 'You perform every action. No automation.' },

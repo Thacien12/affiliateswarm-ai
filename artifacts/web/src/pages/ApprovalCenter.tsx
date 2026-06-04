@@ -8,8 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
-const API = (p: string) => `${BASE}/api${p}`;
+const API = (p: string) => `/api${p}`;
 
 interface ApprovalPost {
   id: number;

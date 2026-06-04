@@ -1,0 +1,504 @@
+Upgrade AffiliateSwarm AI by adding a public Home Page based on the attached design screenshot.
+
+The current app already has a dark mobile dashboard style. Keep the same brand system:
+- Dark navy/black background
+- Gold accent buttons
+- White text
+- Blue highlight cards
+- Rounded cards
+- Mobile-first layout
+- Bottom navigation
+- Clean SaaS/affiliate dashboard style
+
+HOME PAGE OBJECTIVE
+
+Create a public-facing home page that acts as the affiliate content website and monetizable blog hub.
+
+This home page must help users discover promoted products, read SEO blog posts, and click affiliate links.
+
+It must also meet Google AdSense content-quality expectations.
+
+MAIN HOME PAGE SECTIONS
+
+1. Header / Navigation
+
+Add:
+- AffiliateSwarm AI logo/name
+- Menu icon
+- Search bar
+- Notifications icon
+- User/profile icon
+- Navigation links:
+  - Home
+  - Pets
+  - Nostalgic Products
+  - Blog
+  - Trending Products
+  - About
+  - Contact
+
+2. Hero Section
+
+Headline:
+“Discover. Create. Earn.”
+
+Subheadline:
+“AI agents find trending products, create helpful content, and connect shoppers to useful products through trusted affiliate recommendations.”
+
+CTA buttons:
+- Explore Products
+- Read Blog
+- Start Campaign
+
+Add search input:
+“Search trending products, topics, or niches…”
+
+3. Product Niche Menu
+
+Create a section titled:
+“Explore Niches”
+
+Add niche cards.
+
+First niche:
+Pets
+
+Subcategories:
+- Dogs
+- Cats
+- Horses
+
+Second niche:
+Nostalgic Products
+
+Subcategories:
+- 90s Toys
+- Retro Tech
+- Vintage Collectibles
+- Classic Games
+- Old-School Home Items
+- Collectible Memorabilia
+
+Each niche card should include:
+- Icon
+- Title
+- Short description
+- Subcategory links
+- View Products button
+
+4. Trending Products Section
+
+Create a section titled:
+“Trending Products”
+
+Products should be dynamically loaded from the database if available.
+
+If no products exist, seed demo products.
+
+Each product card must show:
+- Product image
+- Product title
+- Category
+- Short benefit-focused description
+- Price
+- Estimated commission
+- Affiliate disclosure
+- “Read Review” button
+- “View Deal” button
+
+The “Read Review” button should link to the product blog article.
+
+The “View Deal” button should use the affiliate link.
+
+Important:
+All affiliate links must be nofollow/sponsored.
+
+Use:
+rel="sponsored nofollow noopener"
+target="_blank"
+
+5. Pets Product Categories
+
+Create category pages or route sections for:
+
+/pets/dogs
+/pets/cats
+/pets/horses
+
+Each category page should show:
+- Category intro
+- Product grid
+- Helpful buying guides
+- Related blog posts
+- Affiliate disclosure
+
+Dog examples:
+- Dog harnesses
+- Dog beds
+- Dog toys
+- Dog grooming tools
+- Dog feeders
+- Dog training products
+
+Cat examples:
+- Cat toys
+- Cat trees
+- Cat beds
+- Litter accessories
+- Grooming tools
+- Feeding products
+
+Horse examples:
+- Horse grooming tools
+- Stable supplies
+- Riding accessories
+- Horse care products
+- Tack organization products
+
+6. Nostalgic Products Category
+
+Create route:
+
+/nostalgic-products
+
+Subcategories:
+- 90s Toys
+- Retro Tech
+- Classic Games
+- Vintage Collectibles
+- Retro Kitchen Items
+- Old-School Decor
+
+The Product Scout Agent should be able to choose trending nostalgic products and list them.
+
+Add button:
+“Run Nostalgic Product Scout”
+
+When clicked, it should trigger Product Scout Agent with:
+category = Nostalgic Products
+goal = Find trending nostalgic affiliate products with strong blog and social media potential
+
+7. Blog Hub
+
+Create section:
+“Latest Blog Posts”
+
+Blog cards should show:
+- Featured image
+- Blog title
+- Category
+- Date
+- Short excerpt
+- Read More button
+
+Blog posts must be generated for each approved product.
+
+Each product blog must include:
+- SEO title
+- Meta description
+- Product overview
+- Who it is best for
+- Key benefits
+- Buying considerations
+- Pros and cons
+- FAQ section
+- Affiliate disclosure
+- Product images
+- Internal links to related posts
+- External affiliate link with sponsored/nofollow attributes
+
+8. Blog Creation Workflow
+
+Update Content Agent so that every approved product automatically gets a blog post draft.
+
+Workflow:
+1. Product Scout Agent finds product.
+2. User approves product.
+3. Content Agent creates SEO blog article.
+4. Blog article is saved as draft.
+5. User approves blog.
+6. Blog is published on website.
+7. Social content is generated using the blog URL, not only the direct affiliate link.
+
+Important rule:
+All social media posts must link back to the blog post first.
+
+Social post CTA examples:
+- “Read the full guide here”
+- “See the full product breakdown”
+- “Check the full review on our blog”
+
+9. Social Content Rule
+
+Update Publisher Agent:
+
+All content created for TikTok, Instagram, Facebook, Pinterest, YouTube Shorts, X, LinkedIn, and Substack must include:
+- Blog post URL
+- Clear CTA to read blog
+- Affiliate disclosure where appropriate
+- No direct misleading product claims
+
+For social platforms where links are limited:
+- Include blog URL in caption when possible
+- Otherwise say “Link in bio” and save the blog URL in the publishing queue
+
+10. Google AdSense Compliance Requirements
+
+The website must be built to satisfy AdSense readiness.
+
+Add these pages:
+- /about
+- /contact
+- /privacy-policy
+- /terms
+- /affiliate-disclosure
+
+Add footer links to all pages.
+
+Add affiliate disclosure globally:
+“This website contains affiliate links. As an eBay Partner, we may earn from qualifying purchases at no extra cost to you.”
+
+Content quality rules:
+- No thin pages
+- No copied product descriptions
+- No fake reviews
+- No unsupported claims
+- No misleading income claims
+- No adult, gambling, illegal, or unsafe content
+- Helpful original buying guides
+- Clear navigation
+- Mobile responsive
+- Fast loading
+- Search-friendly metadata
+- Sitemap-ready routes
+- Robots.txt ready
+- Clean URL structure
+
+11. SEO Requirements
+
+Add SEO metadata for:
+- Home page
+- Category pages
+- Product review pages
+- Blog posts
+
+Each page should have:
+- Title
+- Meta description
+- Canonical URL placeholder
+- Open Graph image
+- Schema-ready structure
+
+Blog posts should support:
+- slug
+- title
+- metaDescription
+- featuredImage
+- category
+- tags
+- content
+- status
+- publishedAt
+- affiliateDisclosure
+- relatedProducts
+
+12. Database Updates
+
+Add or update these tables/models:
+
+Niche
+- id
+- name
+- slug
+- description
+- icon
+- status
+- createdAt
+- updatedAt
+
+Category
+- id
+- nicheId
+- name
+- slug
+- description
+- status
+- createdAt
+- updatedAt
+
+Product
+- id
+- nicheId
+- categoryId
+- title
+- slug
+- description
+- price
+- imageUrl
+- productUrl
+- affiliateUrl
+- estimatedCommission
+- trendScore
+- status
+- createdAt
+- updatedAt
+
+BlogPost
+- id
+- productId
+- nicheId
+- categoryId
+- title
+- slug
+- metaDescription
+- excerpt
+- featuredImage
+- content
+- status
+- publishedAt
+- affiliateDisclosure
+- createdAt
+- updatedAt
+
+SocialContent
+- id
+- blogPostId
+- productId
+- platform
+- caption
+- hashtags
+- blogUrl
+- affiliateUrl
+- status
+- scheduledAt
+- publishedAt
+- createdAt
+- updatedAt
+
+AdSensePage
+- id
+- pageType
+- slug
+- title
+- content
+- status
+- createdAt
+- updatedAt
+
+13. UI Design Requirements
+
+Match the attached visual direction:
+- Mobile-first dark layout
+- Horizontal scrolling niche cards
+- Horizontal trending product cards
+- Latest blog cards
+- Gold buttons
+- Navy cards
+- Rounded corners
+- Bottom navigation on mobile
+- Responsive desktop layout with top navigation
+- Smooth hover effects
+- Clean product images
+- Clear readability
+
+14. Demo Seed Data
+
+Seed:
+
+Niches:
+- Pets
+- Nostalgic Products
+
+Pet categories:
+- Dogs
+- Cats
+- Horses
+
+Nostalgic categories:
+- 90s Toys
+- Retro Tech
+- Vintage Collectibles
+- Classic Games
+
+Demo products:
+- No-Pull Dog Harness
+- Interactive Cat Toy
+- Horse Grooming Kit
+- Retro Handheld Game Console
+- 90s Style Collectible Toy
+- Vintage-Inspired Kitchen Timer
+
+Demo blog posts:
+- 10 Must-Have Dog Products for Happy Pets
+- Best Retro Gaming Consoles Worth Collecting
+- Top Cat Toys That Actually Keep Them Busy
+- Horse Grooming Tools Every Owner Should Know
+- Nostalgic Gifts That Bring Back Childhood Memories
+
+15. Required Routes
+
+Create:
+
+/
+/pets
+/pets/dogs
+/pets/cats
+/pets/horses
+/nostalgic-products
+/nostalgic-products/90s-toys
+/nostalgic-products/retro-tech
+/nostalgic-products/vintage-collectibles
+/blog
+/blog/:slug
+/products/:slug
+/about
+/contact
+/privacy-policy
+/terms
+/affiliate-disclosure
+
+16. Agent Updates
+
+Update Product Scout Agent:
+- It must support niche-based searches.
+- It must choose trending nostalgic products.
+- It must save approved products into the Product table.
+- It must trigger blog draft creation after product approval.
+
+Update Content Agent:
+- It must create full SEO blog posts for each product.
+- It must create social content that links to the blog post.
+- It must include affiliate disclosure.
+
+Update Publisher Agent:
+- It must post or export social content only after approval.
+- It must use blog links in social content.
+- It must not publish direct affiliate-only spam posts.
+
+17. Final Testing
+
+Test:
+
+1. Home page loads.
+2. Pets niche appears.
+3. Dogs, cats, and horses appear under Pets.
+4. Nostalgic Products niche appears.
+5. Trending products appear.
+6. Blog posts appear.
+7. Product card “Read Review” links to blog.
+8. Product card “View Deal” uses affiliate link with sponsored/nofollow attributes.
+9. Blog post includes disclosure.
+10. Social content includes blog URL.
+11. About, Contact, Privacy Policy, Terms, and Affiliate Disclosure pages exist.
+12. Mobile layout matches screenshot style.
+13. Desktop layout is responsive.
+14. No placeholder broken links.
+15. App remains functional with dashboard routes.
+
+FINAL OBJECTIVE
+
+Add a polished public home page and monetizable affiliate content website layer to AffiliateSwarm AI, while keeping the existing dashboard app.
+
+The website should become the content hub where AI agents publish helpful blog articles first, then social platforms drive traffic back to those blog articles.
+
+This must be built as a real working Replit app, not a mockup.

@@ -6,8 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
-const API = (p: string) => `${BASE}/api${p}`;
+const API = (p: string) => `/api${p}`;
 
 interface CredStatus {
   id: number;

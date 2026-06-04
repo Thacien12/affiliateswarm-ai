@@ -7,8 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
-const API = (p: string) => `${BASE}/api${p}`;
+const API = (p: string) => `/api${p}`;
 
 const SEARCH_TYPES = ['keyword', 'category', 'url', 'audience'];
 const PLATFORMS = ['any', 'tiktok', 'instagram', 'youtube', 'pinterest'];

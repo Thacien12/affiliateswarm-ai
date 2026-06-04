@@ -23,10 +23,13 @@ All DB rows use `userId = "default"` (no auth system). When auth is added, repla
 ## Web → API URL Pattern
 Web pages that call the backend must use:
 ```ts
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
-const API = (p: string) => `${BASE}/api${p}`;
+const API = (p: string) => `/api${p}`;
 ```
-Never use root-relative `/api/...` — the web artifact is mounted at `/web/` not `/`.
+**Never** use `${import.meta.env.BASE_URL}/api${p}` — BASE_URL is `/web/` so that gives `/web/api/...` which routes to Vite (port 22333), NOT the API server. The proxy routes `/api` to the API server (port 8080) and `/web/` to Vite, so API calls must start with `/api` not `/web/api`.
+
+**Why:** The shared reverse proxy matches most-specific prefix first. `/web/api/products` matches `/web/` and goes to Vite, silently returning HTML 404 with `r.ok = false`. This causes silent empty states — deceptive because no JS error is thrown if you guard with `if (r.ok)`.
+
+**How to apply:** All fetch calls in `artifacts/web/src/` use `const API = (p: string) => \`/api\${p}\`` with no BASE_URL prefix.
 
 ## DB Schema Location
 All 6 new tables are in `lib/db/src/schema/` and exported from `lib/db/src/schema/index.ts`. After any schema change: `pnpm --filter @workspace/db run push`.

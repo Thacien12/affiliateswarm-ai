@@ -5,10 +5,12 @@ import credentialsRouter from "./credentials";
 import agentTrainingRouter from "./agent-training";
 import socialRouter from "./social";
 import approvalsRouter from "./approvals";
+import publicRouter from "./public";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(publicRouter);
 router.use(productScoutRouter);
 router.use(credentialsRouter);
 router.use(agentTrainingRouter);
