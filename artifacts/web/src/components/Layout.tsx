@@ -2,9 +2,10 @@ import React from 'react';
 import { Link, useLocation } from 'wouter';
 import {
   LayoutDashboard, FileText, Link as LinkIcon, BarChart, Settings, Users,
-  Network, ListVideo, Send, Search, Lock, Wifi, CheckSquare, Brain, ChevronDown, ChevronRight
+  Network, ListVideo, Send, Search, Lock, Wifi, CheckSquare, Brain, ChevronDown, ChevronRight, LogOut
 } from 'lucide-react';
 import { useState } from 'react';
+import { useAuth } from '@/context/AuthContext';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -66,7 +67,13 @@ function NavSection({ title, items, location }: { title: string; items: typeof N
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
+  const { user, logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+    setLocation('/');
+  };
 
   return (
     <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
@@ -82,7 +89,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <NavSection title="Platform" items={PLATFORM_NAV} location={location} />
         </nav>
 
-        <div className="px-4 py-3 border-t border-border">
+        <div className="px-3 py-3 border-t border-border space-y-2">
+          {user && (
+            <div className="px-2">
+              <div className="text-sm font-medium text-foreground truncate">{user.fullName}</div>
+              <div className="text-xs text-muted-foreground truncate">{user.email}</div>
+            </div>
+          )}
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-3 w-full px-3 py-2 rounded-md text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors"
+          >
+            <LogOut size={16} />
+            <span className="font-medium text-sm">Log out</span>
+          </button>
           <div className="text-xs text-muted-foreground text-center">v2.0.0 Pro</div>
         </div>
       </div>
