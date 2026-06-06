@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -88,15 +88,23 @@ const Spinner = () => (
 
 function ProtectedAdminRoute({ component: Page }: { component: React.ComponentType }) {
   const { user, loading } = useAuth();
+  const [, navigate] = useLocation();
+  React.useEffect(() => {
+    if (!loading && !user) navigate("/admin/signin");
+  }, [loading, user, navigate]);
   if (loading) return <Spinner />;
-  if (!user) return <Redirect to="/admin/signin" />;
+  if (!user) return <Spinner />;
   return <Page />;
 }
 
 function ProtectedDashboardRoute({ component: Page }: { component: React.ComponentType }) {
   const { user, loading } = useAuth();
+  const [, navigate] = useLocation();
+  React.useEffect(() => {
+    if (!loading && !user) navigate("/admin/signin");
+  }, [loading, user, navigate]);
   if (loading) return <Spinner />;
-  if (!user) return <Redirect to="/admin/signin" />;
+  if (!user) return <Spinner />;
   return <Layout><Page /></Layout>;
 }
 
