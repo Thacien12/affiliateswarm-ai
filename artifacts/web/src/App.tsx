@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -80,12 +80,24 @@ const DASHBOARD_ROUTES = [
   { path: "/agent-training", component: AgentTraining },
 ];
 
+const Spinner = () => (
+  <div className="min-h-screen bg-[#0B1426] flex items-center justify-center">
+    <div className="w-6 h-6 border-2 border-[#F4B942] border-t-transparent rounded-full animate-spin" />
+  </div>
+);
+
 function ProtectedAdminRoute({ component: Page }: { component: React.ComponentType }) {
   const { user, loading } = useAuth();
-  const [, navigate] = useLocation();
-  if (loading) return <div className="min-h-screen bg-[#0B1426] flex items-center justify-center"><div className="w-6 h-6 border-2 border-[#F4B942] border-t-transparent rounded-full animate-spin" /></div>;
-  if (!user) { navigate('/admin/signin'); return null; }
+  if (loading) return <Spinner />;
+  if (!user) return <Redirect to="/admin/signin" />;
   return <Page />;
+}
+
+function ProtectedDashboardRoute({ component: Page }: { component: React.ComponentType }) {
+  const { user, loading } = useAuth();
+  if (loading) return <Spinner />;
+  if (!user) return <Redirect to="/admin/signin" />;
+  return <Layout><Page /></Layout>;
 }
 
 function AppRouter() {
@@ -103,10 +115,10 @@ function AppRouter() {
         </Route>
       ))}
 
-      {/* Dashboard routes */}
+      {/* Dashboard routes — admin only */}
       {DASHBOARD_ROUTES.map(({ path, component: Page }) => (
         <Route key={path} path={path}>
-          <Layout><Page /></Layout>
+          <ProtectedDashboardRoute component={Page} />
         </Route>
       ))}
 
