@@ -6,11 +6,15 @@ import agentTrainingRouter from "./agent-training";
 import socialRouter from "./social";
 import approvalsRouter from "./approvals";
 import publicRouter from "./public";
+import authRouter from "./auth";
+import { requireAdmin } from "../middleware/requireAdmin";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(publicRouter);
+router.use("/auth", authRouter);
+router.use(requireAdmin);
 router.use(productScoutRouter);
 router.use(credentialsRouter);
 router.use(agentTrainingRouter);

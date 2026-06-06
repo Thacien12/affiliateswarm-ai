@@ -1,9 +1,10 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import { AppProvider } from "@/context/AppContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 
 // Dashboard layout + pages
 import { Layout } from "@/components/Layout";
@@ -33,6 +34,11 @@ import {
   AboutPage, ContactPage, PrivacyPolicyPage,
   TermsPage, AffiliateDisclosurePage,
 } from "@/pages/public/StaticPages";
+
+// Admin pages
+import { AdminSignin } from "@/pages/admin/AdminSignin";
+import { AdminSignup } from "@/pages/admin/AdminSignup";
+import { AdminDashboard } from "@/pages/admin/AdminDashboard";
 
 const queryClient = new QueryClient();
 
@@ -74,31 +80,38 @@ const DASHBOARD_ROUTES = [
   { path: "/agent-training", component: AgentTraining },
 ];
 
+function ProtectedAdminRoute({ component: Page }: { component: React.ComponentType }) {
+  const { user, loading } = useAuth();
+  const [, navigate] = useLocation();
+  if (loading) return <div className="min-h-screen bg-[#0B1426] flex items-center justify-center"><div className="w-6 h-6 border-2 border-[#F4B942] border-t-transparent rounded-full animate-spin" /></div>;
+  if (!user) { navigate('/admin/signin'); return null; }
+  return <Page />;
+}
+
 function AppRouter() {
   return (
     <Switch>
+      {/* Admin routes */}
+      <Route path="/admin/signin"><AdminSignin /></Route>
+      <Route path="/admin/signup"><AdminSignup /></Route>
+      <Route path="/admin/dashboard"><ProtectedAdminRoute component={AdminDashboard} /></Route>
+
       {/* Public routes */}
       {PUBLIC_ROUTES.map(({ path, component: Page }) => (
         <Route key={path} path={path}>
-          <PublicLayout>
-            <Page />
-          </PublicLayout>
+          <PublicLayout><Page /></PublicLayout>
         </Route>
       ))}
 
       {/* Dashboard routes */}
       {DASHBOARD_ROUTES.map(({ path, component: Page }) => (
         <Route key={path} path={path}>
-          <Layout>
-            <Page />
-          </Layout>
+          <Layout><Page /></Layout>
         </Route>
       ))}
 
       <Route>
-        <PublicLayout>
-          <NotFound />
-        </PublicLayout>
+        <PublicLayout><NotFound /></PublicLayout>
       </Route>
     </Switch>
   );
@@ -108,11 +121,13 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <AppProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <AppRouter />
-          </WouterRouter>
-        </AppProvider>
+        <AuthProvider>
+          <AppProvider>
+            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+              <AppRouter />
+            </WouterRouter>
+          </AppProvider>
+        </AuthProvider>
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
