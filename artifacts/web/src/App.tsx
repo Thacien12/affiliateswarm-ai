@@ -1,3 +1,4 @@
+import React, { useEffect } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -89,7 +90,7 @@ const Spinner = () => (
 function ProtectedAdminRoute({ component: Page }: { component: React.ComponentType }) {
   const { user, loading } = useAuth();
   const [, navigate] = useLocation();
-  React.useEffect(() => {
+  useEffect(() => {
     if (!loading && !user) navigate("/admin/signin");
   }, [loading, user, navigate]);
   if (loading) return <Spinner />;
@@ -100,7 +101,7 @@ function ProtectedAdminRoute({ component: Page }: { component: React.ComponentTy
 function ProtectedDashboardRoute({ component: Page }: { component: React.ComponentType }) {
   const { user, loading } = useAuth();
   const [, navigate] = useLocation();
-  React.useEffect(() => {
+  useEffect(() => {
     if (!loading && !user) navigate("/admin/signin");
   }, [loading, user, navigate]);
   if (loading) return <Spinner />;
