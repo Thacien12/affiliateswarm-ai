@@ -57,12 +57,16 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="ml-auto md:ml-3 flex items-center gap-2">
-            <button className="text-gray-400 hover:text-white p-1.5 relative">
+            <button className="text-gray-400 hover:text-white p-1.5 relative hidden md:block">
               <Bell size={18} />
               <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-[#F4B942] rounded-full" />
             </button>
-            <Link href="/dashboard" className="text-gray-400 hover:text-white p-1.5">
-              <User size={18} />
+            <Link
+              href="/admin/signin"
+              className="flex items-center gap-1.5 bg-[#F4B942] hover:bg-[#F4B942]/90 text-[#0B1426] font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors shrink-0"
+            >
+              <User size={13} />
+              <span>Admin</span>
             </Link>
           </div>
         </div>
