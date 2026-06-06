@@ -12,7 +12,7 @@ const FEATURES = [
 
 export function AdminSignin() {
   const [, navigate] = useLocation();
-  const { refetch } = useAuth();
+  const { refetch, setToken } = useAuth();
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
@@ -29,7 +29,7 @@ export function AdminSignin() {
         body: JSON.stringify({ email: form.email, password: form.password }),
       });
       const data = await r.json();
-      if (r.ok) { await refetch(); navigate('/dashboard'); }
+      if (r.ok) { if (data.token) setToken(data.token); await refetch(); navigate('/dashboard'); }
       else setError(data.error ?? 'Invalid email or password.');
     } catch { setError('Something went wrong. Please try again.'); }
     finally { setLoading(false); }

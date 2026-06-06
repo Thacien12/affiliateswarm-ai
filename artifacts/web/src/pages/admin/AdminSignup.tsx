@@ -12,7 +12,7 @@ const PERKS = [
 
 export function AdminSignup() {
   const [, navigate] = useLocation();
-  const { refetch } = useAuth();
+  const { refetch, setToken } = useAuth();
   const [form, setForm] = useState({ fullName: '', email: '', password: '', confirmPassword: '', inviteCode: '' });
   const [showPw, setShowPw] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -34,7 +34,7 @@ export function AdminSignup() {
         body: JSON.stringify({ fullName: form.fullName.trim(), email: form.email, password: form.password, confirmPassword: form.confirmPassword, inviteCode: form.inviteCode.trim() }),
       });
       const data = await r.json();
-      if (r.ok) { await refetch(); navigate('/dashboard'); }
+      if (r.ok) { if (data.token) setToken(data.token); await refetch(); navigate('/dashboard'); }
       else setError(data.error ?? 'Signup failed. Please try again.');
     } catch { setError('Something went wrong. Please try again.'); }
     finally { setLoading(false); }

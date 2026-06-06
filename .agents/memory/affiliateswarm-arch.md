@@ -34,5 +34,19 @@ const API = (p: string) => `/api${p}`;
 ## DB Schema Location
 All 6 new tables are in `lib/db/src/schema/` and exported from `lib/db/src/schema/index.ts`. After any schema change: `pnpm --filter @workspace/db run push`.
 
+## Admin Auth — Token over Cookies
+Admin auth uses a stateless HMAC token (signed with SESSION_SECRET) returned from signin/signup, stored in browser localStorage, and sent as `Authorization: Bearer <token>`. The server reads userId via `userIdFromRequest()` (Bearer header first, express-session cookie as fallback) in both `/api/auth/me` and the `requireAdmin` middleware.
+
+**Why:** The Replit preview runs the web app inside a cross-origin iframe under replit.com. Browsers block/partition third-party cookies there, so `express-session` cookies (even `SameSite=None; Secure` + `trust proxy`) never get stored — login appeared to succeed (signin 200) but the next `/me` was always 401. curl worked because curl has no third-party-cookie policy. Token-in-localStorage sidesteps the cookie policy entirely.
+
+**How to apply:** Any new protected fetch from the web MUST go through the `apiFetch()` helper (in `artifacts/web/src/lib/authToken.ts`), which attaches the Bearer header from localStorage. Never call a protected `/api/...` route with raw `fetch` — it will 401 in the iframe. Do NOT rely on the session cookie for browser auth in the iframe.
+
+## Web @types/react duplication
+Two `@types/react` versions resolve in the tree (e.g. 19.1.17 and 19.2.14). Importing a workspace lib (e.g. `@workspace/api-client-react`) into the web app can drag the conflicting copy into web's type graph, producing cryptic `VoidOrUndefinedOnly ... two different types with this name exist` errors in unrelated UI files (e.g. ui/spinner.tsx).
+
+**Why:** Transitive peer deps pull a second @types/react; tsc then sees two unrelated React type identities.
+
+**How to apply:** Don't import generated API-client libs into web unless web actually uses the generated hooks. The dashboard pages use mock/AppContext data, not generated hooks, so web should avoid importing `@workspace/api-client-react`.
+
 ## OpenAI Integration
 `@workspace/integrations-openai-ai-server` must be in `artifacts/api-server/package.json` dependencies AND referenced in both `artifacts/api-server/tsconfig.json` and root `tsconfig.json`. Uses `AI_INTEGRATIONS_OPENAI_BASE_URL` + `AI_INTEGRATIONS_OPENAI_API_KEY` from Replit AI Integrations (not user secrets).

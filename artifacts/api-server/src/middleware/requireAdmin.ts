@@ -2,9 +2,10 @@ import { Request, Response, NextFunction } from "express";
 import { db } from "@workspace/db";
 import { usersTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
+import { userIdFromRequest } from "../lib/token";
 
 export async function requireAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const userId = req.session?.userId;
+  const userId = userIdFromRequest(req);
   if (!userId) {
     res.status(401).json({ error: "Admin access required" });
     return;

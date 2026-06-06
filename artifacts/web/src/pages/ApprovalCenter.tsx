@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/authToken';
 import { useState, useEffect } from 'react';
 import { Check, X, RefreshCw, Send, Clock, AlertCircle, CheckCircle, FileText, Search, Copy, Wand2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -123,7 +124,7 @@ export function ApprovalCenter() {
   const load = async () => {
     setLoading(true);
     try {
-      const r = await fetch(API('/approvals/pending'));
+      const r = await apiFetch(API('/approvals/pending'));
       if (r.ok) {
         const data = await r.json();
         setPosts(data.posts ?? []);
@@ -135,7 +136,7 @@ export function ApprovalCenter() {
   useEffect(() => { load(); }, []);
 
   const approve = async (id: number) => {
-    const r = await fetch(API('/approvals/approve'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'post', id }) });
+    const r = await apiFetch(API('/approvals/approve'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'post', id }) });
     if (r.ok) setPosts(p => p.map(x => x.id === id ? { ...x, approvalStatus: 'approved' } : x));
     else {
       const data = await r.json();
@@ -144,12 +145,12 @@ export function ApprovalCenter() {
   };
 
   const reject = async (id: number) => {
-    await fetch(API('/approvals/reject'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'post', id }) });
+    await apiFetch(API('/approvals/reject'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'post', id }) });
     setPosts(p => p.map(x => x.id === id ? { ...x, approvalStatus: 'rejected' } : x));
   };
 
   const publish = async (id: number) => {
-    const r = await fetch(API('/social/publish'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ approvalId: id }) });
+    const r = await apiFetch(API('/social/publish'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ approvalId: id }) });
     const data = await r.json();
     setPublishMsg(data.message ?? 'Done');
     await load();
@@ -157,12 +158,12 @@ export function ApprovalCenter() {
   };
 
   const approveProduct = async (id: number) => {
-    await fetch(API('/approvals/approve'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'product', id }) });
+    await apiFetch(API('/approvals/approve'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'product', id }) });
     setProducts(p => p.map(x => x.id === id ? { ...x, status: 'approved' } : x));
   };
 
   const rejectProduct = async (id: number) => {
-    await fetch(API('/approvals/reject'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'product', id }) });
+    await apiFetch(API('/approvals/reject'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'product', id }) });
     setProducts(p => p.map(x => x.id === id ? { ...x, status: 'rejected' } : x));
   };
 
@@ -170,13 +171,13 @@ export function ApprovalCenter() {
     setGenerating(true);
     try {
       if (genMode === 'ai') {
-        const r = await fetch(API('/approvals/generate-content'), {
+        const r = await apiFetch(API('/approvals/generate-content'), {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ platform: genForm.platform, productTitle: genForm.productTitle, affiliateUrl: genForm.affiliateUrl }),
         });
         if (r.ok) { setShowGenerate(false); await load(); }
       } else {
-        const r = await fetch(API('/approvals/create-post'), {
+        const r = await apiFetch(API('/approvals/create-post'), {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ platform: genForm.platform, caption: genForm.caption, affiliateUrl: genForm.affiliateUrl, disclosure: genForm.disclosure }),
         });

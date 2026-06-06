@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/authToken';
 import { useState, useEffect } from 'react';
 import { Wifi, WifiOff, ExternalLink, RefreshCw, AlertTriangle, CheckCircle, Info } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -42,7 +43,7 @@ export function SocialConnections() {
   const load = async () => {
     setLoading(true);
     try {
-      const r = await fetch(API('/social/accounts'));
+      const r = await apiFetch(API('/social/accounts'));
       if (r.ok) setAccounts(await r.json());
     } finally { setLoading(false); }
   };
@@ -57,7 +58,7 @@ export function SocialConnections() {
   const handleConnect = async () => {
     setConnecting(form.platform);
     try {
-      const r = await fetch(API('/social/connect'), {
+      const r = await apiFetch(API('/social/connect'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
@@ -68,7 +69,7 @@ export function SocialConnections() {
   const handleDisconnect = async (platform: string) => {
     setDisconnecting(platform);
     try {
-      await fetch(API('/social/disconnect'), {
+      await apiFetch(API('/social/disconnect'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ platform }),
       });

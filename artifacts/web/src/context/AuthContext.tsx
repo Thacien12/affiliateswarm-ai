@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { apiFetch, storeToken } from '@/lib/authToken';
 
 export interface AuthUser {
   id: number;
@@ -11,6 +12,7 @@ interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
   refetch: () => Promise<void>;
+  setToken: (token: string) => void;
   logout: () => Promise<void>;
 }
 
@@ -23,7 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refetch = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await fetch('/api/auth/me', { credentials: 'include' });
+      const r = await apiFetch('/api/auth/me');
       if (r.ok) {
         const data = await r.json();
         setUser(data.user ?? null);
@@ -37,15 +39,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const setToken = useCallback((token: string) => {
+    storeToken(token);
+  }, []);
+
   const logout = useCallback(async () => {
-    await fetch('/api/auth/admin/logout', { method: 'POST', credentials: 'include' });
+    try {
+      await apiFetch('/api/auth/admin/logout', { method: 'POST' });
+    } catch {
+      /* ignore */
+    }
+    storeToken(null);
     setUser(null);
   }, []);
 
   useEffect(() => { refetch(); }, [refetch]);
 
   return (
-    <AuthContext.Provider value={{ user, loading, refetch, logout }}>
+    <AuthContext.Provider value={{ user, loading, refetch, setToken, logout }}>
       {children}
     </AuthContext.Provider>
   );

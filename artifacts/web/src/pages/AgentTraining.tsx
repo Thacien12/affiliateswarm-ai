@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/authToken';
 import { useState, useEffect } from 'react';
 import { Save, CheckCircle, RefreshCw, Brain, Sliders } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -50,7 +51,7 @@ function AgentForm({ agentName, defaults }: { agentName: string; defaults: typeo
   const load = async () => {
     setLoading(true);
     try {
-      const r = await fetch(API(`/agent-training/${encodeURIComponent(agentName)}`));
+      const r = await apiFetch(API(`/agent-training/${encodeURIComponent(agentName)}`));
       if (r.ok) {
         const data = await r.json();
         if (data) {
@@ -74,7 +75,7 @@ function AgentForm({ agentName, defaults }: { agentName: string; defaults: typeo
   const handleSave = async () => {
     setSaving(true);
     try {
-      await fetch(API('/agent-training/save'), {
+      await apiFetch(API('/agent-training/save'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ agentName, ...form }),
       });

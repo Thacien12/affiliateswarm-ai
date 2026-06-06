@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/authToken';
 import { useState, useEffect } from 'react';
 import { Search, Play, Check, X, Link2, Copy, Wand2, TrendingUp, Users, BarChart2, RefreshCw, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
@@ -150,7 +151,7 @@ export function ProductScout() {
   const loadResults = async () => {
     setLoading(true);
     try {
-      const r = await fetch(API('/agents/product-scout/results'));
+      const r = await apiFetch(API('/agents/product-scout/results'));
       if (r.ok) setResults(await r.json());
     } finally { setLoading(false); }
   };
@@ -162,7 +163,7 @@ export function ProductScout() {
     setError('');
     setRunning(true);
     try {
-      const r = await fetch(API('/agents/product-scout/run'), {
+      const r = await apiFetch(API('/agents/product-scout/run'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -182,7 +183,7 @@ export function ProductScout() {
   };
 
   const handleApprove = async (id: number) => {
-    await fetch(API('/agents/product-scout/approve-product'), {
+    await apiFetch(API('/agents/product-scout/approve-product'), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, status: 'approved' }),
     });
@@ -190,7 +191,7 @@ export function ProductScout() {
   };
 
   const handleReject = async (id: number) => {
-    await fetch(API('/agents/product-scout/approve-product'), {
+    await apiFetch(API('/agents/product-scout/approve-product'), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, status: 'rejected' }),
     });

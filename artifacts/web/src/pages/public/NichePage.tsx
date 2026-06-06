@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useRoute } from 'wouter';
 import { ArrowRight, RefreshCw, ExternalLink, ArrowLeft } from 'lucide-react';
 import { fetchNiches, fetchProducts, type Niche, type PublicProduct, API } from '@/lib/publicApi';
+import { apiFetch } from '@/lib/authToken';
 
 function ProductGrid({ products }: { products: PublicProduct[] }) {
   return (
@@ -86,7 +87,7 @@ export function NichePage() {
   const runScout = async () => {
     setIsRunningScout(true);
     try {
-      const r = await fetch(API('/agents/product-scout/run'), {
+      const r = await apiFetch(API('/agents/product-scout/run'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ searchType: 'category', query: niche?.name ?? nicheSlug, platform: 'any', audience: 'general' }),
       });

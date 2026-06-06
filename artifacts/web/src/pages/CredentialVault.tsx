@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/authToken';
 import { useState, useEffect } from 'react';
 import { Shield, Plus, Trash2, Eye, EyeOff, CheckCircle, AlertCircle, RefreshCw, Lock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,7 +33,7 @@ export function CredentialVault() {
   const load = async () => {
     setLoading(true);
     try {
-      const r = await fetch(API('/credentials/status'));
+      const r = await apiFetch(API('/credentials/status'));
       if (r.ok) setCreds(await r.json());
     } finally { setLoading(false); }
   };
@@ -44,7 +45,7 @@ export function CredentialVault() {
     setError('');
     setSaving(true);
     try {
-      const r = await fetch(API('/credentials/save'), {
+      const r = await apiFetch(API('/credentials/save'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
@@ -56,7 +57,7 @@ export function CredentialVault() {
   };
 
   const handleDelete = async (id: number) => {
-    await fetch(API(`/credentials/${id}`), { method: 'DELETE' });
+    await apiFetch(API(`/credentials/${id}`), { method: 'DELETE' });
     setCreds(c => c.filter(x => x.id !== id));
   };
 

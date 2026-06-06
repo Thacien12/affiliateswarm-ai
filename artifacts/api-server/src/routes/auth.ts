@@ -4,6 +4,7 @@ import { db } from "@workspace/db";
 import { usersTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { createToken, userIdFromRequest } from "../lib/token";
 
 const router = Router();
 
@@ -39,7 +40,7 @@ router.post("/admin/signup", async (req, res): Promise<void> => {
       fullName, email, passwordHash, role: "admin", isAdmin: true, adminApproved: true,
     }).returning({ id: usersTable.id, fullName: usersTable.fullName, email: usersTable.email, role: usersTable.role });
     req.session.userId = user.id;
-    res.status(201).json({ user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role } });
+    res.status(201).json({ user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role }, token: createToken(user.id) });
   } catch (err) {
     req.log.error(err, "admin signup error");
     res.status(500).json({ error: "Signup failed" });
@@ -57,7 +58,7 @@ router.post("/admin/signin", async (req, res): Promise<void> => {
     if (!valid) { res.status(401).json({ error: "Invalid email or password" }); return; }
     await db.update(usersTable).set({ lastLoginAt: new Date() }).where(eq(usersTable.id, user.id));
     req.session.userId = user.id;
-    res.json({ user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role } });
+    res.json({ user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role }, token: createToken(user.id) });
   } catch (err) {
     req.log.error(err, "admin signin error");
     res.status(500).json({ error: "Sign in failed" });
@@ -69,7 +70,7 @@ router.post("/admin/logout", (req, res): void => {
 });
 
 router.get("/me", async (req, res): Promise<void> => {
-  const userId = req.session?.userId;
+  const userId = userIdFromRequest(req);
   if (!userId) { res.status(401).json({ user: null }); return; }
   try {
     const [user] = await db.select({
