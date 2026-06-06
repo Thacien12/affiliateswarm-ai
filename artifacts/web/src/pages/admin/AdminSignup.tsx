@@ -34,7 +34,7 @@ export function AdminSignup() {
         body: JSON.stringify({ fullName: form.fullName.trim(), email: form.email, password: form.password, confirmPassword: form.confirmPassword, inviteCode: form.inviteCode.trim() }),
       });
       const data = await r.json();
-      if (r.ok) { await refetch(); navigate('/admin/dashboard'); }
+      if (r.ok) { await refetch(); navigate('/dashboard'); }
       else setError(data.error ?? 'Signup failed. Please try again.');
     } catch { setError('Something went wrong. Please try again.'); }
     finally { setLoading(false); }
