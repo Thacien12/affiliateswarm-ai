@@ -1,0 +1,407 @@
+You are Replit AI Agent acting as a senior full-stack security engineer and SaaS authentication
+architect.
+Upgrade AffiliateSwarm AI so the public website and private dashboard are clearly separated.
+The public website is for regular visitors to read blogs, view products, and click affiliate links.
+The private dashboard is only for approved admins who manage campaigns, agents, content,
+products, analytics, affiliate links, credentials, and publishing.
+MAIN OBJECTIVE
+Build a secure admin signup and admin signin system.
+Regular users/public visitors must NOT access the main dashboard or any internal
+management pages.
+Only authenticated admins can access dashboard pages and dashboard APIs.
+------------------------------------------------------------
+1. REQUIRED ROUTES
+------------------------------------------------------------
+Create these admin auth routes:
+/admin/signup
+/admin/signin
+/admin/logout
+/admin/dashboard
+Keep these public routes accessible without login:
+/
+/pets
+/pets/dogs
+/pets/cats
+/pets/horses
+/nostalgic-products
+/blog
+/blog/:slug
+/products/:slug
+/about
+/contact
+/privacy-policy
+
+/terms
+/affiliate-disclosure
+Protect these private routes:
+/dashboard
+/campaigns
+/content
+/agents
+/analytics
+/affiliate-programs
+/affiliate-links
+/credential-vault
+/affiliate-account-access
+/social-connections
+/product-scout
+/product-review-center
+/approval-center
+/publishing-history
+/settings
+/admin/dashboard
+If a visitor is not an approved admin, redirect them to:
+/admin/signin
+------------------------------------------------------------
+2. ADMIN SIGNUP PAGE
+------------------------------------------------------------
+Create page:
+/admin/signup
+Design should match AffiliateSwarm AI:
+- Dark navy background
+- White text
+- Gold buttons
+- Rounded input cards
+- Mobile responsive
+Signup form fields:
+- Full Name
+- Email
+
+- Password
+- Confirm Password
+- Admin Invite Code
+Signup rules:
+- Full name required
+- Valid email required
+- Password required
+- Password minimum 8 characters
+- Confirm password must match password
+- Admin invite code required
+- Email must be unique
+Use Replit Secret / environment variable:
+ADMIN_INVITE_CODE
+Only allow admin signup when the entered invite code matches ADMIN_INVITE_CODE.
+If invite code is invalid, show:
+“Invalid admin invite code.”
+When signup succeeds:
+- Create user with role = admin
+- Set isAdmin = true
+- Set adminApproved = true
+- Hash password before saving
+- Start session
+- Redirect to /admin/dashboard
+Page title:
+“Create Admin Account”
+Subtitle:
+“Authorized team members only.”
+------------------------------------------------------------
+3. ADMIN SIGNIN PAGE
+------------------------------------------------------------
+Create page:
+/admin/signin
+
+Signin form fields:
+- Email
+- Password
+Signin rules:
+- Email required
+- Password required
+- Compare password with hashed password
+- Only allow users where:
+role is admin or super_admin
+isAdmin is true
+adminApproved is true
+On success:
+- Start secure session
+- Update lastLoginAt
+- Redirect to /admin/dashboard
+On failure, show generic message:
+“Invalid email or password.”
+Do not reveal whether the email exists.
+Page title:
+“Admin Sign In”
+Subtitle:
+“Access your AffiliateSwarm AI control center.”
+------------------------------------------------------------
+4. USER DATABASE MODEL
+------------------------------------------------------------
+Update the User model/table to include:
+id
+fullName
+email
+passwordHash
+role
+isAdmin
+adminApproved
+
+lastLoginAt
+createdAt
+updatedAt
+Default values:
+role = public
+isAdmin = false
+adminApproved = false
+Admin signup with valid invite code should create:
+role = admin
+isAdmin = true
+adminApproved = true
+Support future role:
+super_admin
+------------------------------------------------------------
+5. PASSWORD AND SESSION SECURITY
+------------------------------------------------------------
+Use:
+- bcrypt for password hashing
+- secure sessions or JWT
+- httpOnly cookies if available
+- SESSION_SECRET environment variable
+- sameSite cookie settings
+- secure cookies in production
+Required Replit Secrets:
+- DATABASE_URL
+- SESSION_SECRET
+- ADMIN_INVITE_CODE
+Optional Replit Secrets:
+- OPENAI_API_KEY
+- GEMINI_API_KEY
+Never store plain text passwords.
+Never expose password hashes to frontend.
+Never log passwords.
+
+------------------------------------------------------------
+6. AUTH MIDDLEWARE
+------------------------------------------------------------
+Create middleware named:
+requireAdmin
+Logic:
+1. Check if session exists.
+2. Load current user from database.
+3. Confirm:
+- user exists
+- user.role is admin or super_admin
+- user.isAdmin is true
+- user.adminApproved is true
+4. If valid, allow request.
+5. If invalid browser request, redirect to /admin/signin.
+6. If invalid API request, return 401 or 403 JSON response.
+Example API response:
+{
+&quot;error&quot;: &quot;Admin access required&quot;
+}
+------------------------------------------------------------
+7. PROTECT PRIVATE API ROUTES
+------------------------------------------------------------
+Protect all internal management API routes with requireAdmin:
+/api/dashboard/*
+/api/campaigns/*
+/api/content/*
+/api/agents/*
+/api/analytics/*
+/api/affiliate-programs/*
+/api/affiliate-links/*
+/api/credentials/*
+/api/social/*
+/api/product-scout/*
+/api/approvals/*
+
+/api/settings/*
+/api/admin/*
+Keep these public APIs open:
+GET /api/blog
+GET /api/blog/:slug
+GET /api/products
+GET /api/products/:slug
+GET /api/categories
+GET /api/niches
+POST /api/contact
+------------------------------------------------------------
+8. NAVIGATION RULES
+------------------------------------------------------------
+Public visitors should only see public navigation:
+- Home
+- Pets
+- Nostalgic Products
+- Blog
+- About
+- Contact
+Logged-in admins should see admin navigation:
+- Dashboard
+- Campaigns
+- Content
+- Agents
+- Analytics
+- Settings
+- Logout
+Hide all dashboard links from non-admin visitors.
+Bottom mobile navigation should show dashboard items only for logged-in admins.
+------------------------------------------------------------
+9. ADMIN DASHBOARD
+------------------------------------------------------------
+
+Create or update:
+/admin/dashboard
+It should show:
+“Welcome, [Admin Name]”
+Cards:
+- Campaigns
+- Content Pieces
+- Affiliate Links
+- Product Scout Results
+- Pending Approvals
+- Estimated Clicks
+- Estimated Revenue
+- Agent Tasks
+Quick actions:
+- New Campaign
+- Generate Link
+- Run Product Scout
+- Review Approvals
+- Create Blog Post
+- Open Analytics
+All dashboard data must be loaded only through protected admin APIs.
+------------------------------------------------------------
+10. LOGOUT
+------------------------------------------------------------
+Create logout behavior at:
+/admin/logout
+When clicked:
+- Destroy session
+- Clear auth cookie
+- Redirect to /
+After logout:
+- Protected routes must be inaccessible
+- Browser back button should not restore admin access without login
+
+------------------------------------------------------------
+11. FRONTEND AUTH STATE
+------------------------------------------------------------
+Add an auth state provider or equivalent logic.
+It should:
+- Check current admin session on app load
+- Store only safe user data:
+- id
+- fullName
+- email
+- role
+- Never store password or passwordHash
+- Show loading state while checking auth
+- Redirect unauthorized users away from private pages
+Create endpoint:
+GET /api/auth/me
+Response for logged-in admin:
+{
+&quot;user&quot;: {
+&quot;id&quot;: &quot;...&quot;,
+&quot;fullName&quot;: &quot;...&quot;,
+&quot;email&quot;: &quot;...&quot;,
+&quot;role&quot;: &quot;admin&quot;
+}
+}
+Response for not logged in:
+{
+&quot;user&quot;: null
+}
+------------------------------------------------------------
+12. AUTH API ROUTES
+------------------------------------------------------------
+Create:
+
+POST /api/auth/admin/signup
+POST /api/auth/admin/signin
+POST /api/auth/admin/logout
+GET /api/auth/me
+Signup body:
+{
+&quot;fullName&quot;: &quot;&quot;,
+&quot;email&quot;: &quot;&quot;,
+&quot;password&quot;: &quot;&quot;,
+&quot;confirmPassword&quot;: &quot;&quot;,
+&quot;inviteCode&quot;: &quot;&quot;
+}
+Signin body:
+{
+&quot;email&quot;: &quot;&quot;,
+&quot;password&quot;: &quot;&quot;
+}
+------------------------------------------------------------
+13. ERROR HANDLING
+------------------------------------------------------------
+Add friendly errors:
+Invalid invite code:
+“Invalid admin invite code.”
+Duplicate email:
+“An account with this email already exists.”
+Password mismatch:
+“Passwords do not match.”
+Short password:
+“Password must be at least 8 characters.”
+Invalid signin:
+“Invalid email or password.”
+Unauthorized dashboard:
+Redirect to /admin/signin.
+
+Unauthorized API:
+Return:
+{
+&quot;error&quot;: &quot;Admin access required&quot;
+}
+------------------------------------------------------------
+14. SECURITY CHECKLIST
+------------------------------------------------------------
+Before finishing, verify:
+- No plain passwords saved
+- Passwords are hashed with bcrypt
+- Admin invite code comes from environment variable
+- Admin invite code is not exposed to frontend
+- Session cookie is httpOnly
+- Protected APIs reject public users
+- Protected pages redirect public users
+- Public pages remain accessible
+- Dashboard links hidden from public visitors
+- Logout fully clears session
+- Existing app features still work for admins
+------------------------------------------------------------
+15. TESTING REQUIREMENTS
+------------------------------------------------------------
+Test this exact flow:
+1. Visit / as public visitor.
+2. Confirm home page loads.
+3. Visit /blog and confirm public access.
+4. Try /dashboard as public visitor.
+5. Confirm redirect to /admin/signin.
+6. Try /admin/signup with wrong invite code.
+7. Confirm signup fails.
+8. Try /admin/signup with correct ADMIN_INVITE_CODE.
+9. Confirm admin account is created.
+10. Confirm redirect to /admin/dashboard.
+11. Confirm dashboard cards load.
+12. Confirm admin can access:
+- /campaigns
+
+- /content
+- /agents
+- /analytics
+- /settings
+13. Click logout.
+14. Confirm redirect to /.
+15. Try /dashboard again.
+16. Confirm redirect to /admin/signin.
+17. Confirm protected APIs return 401 or 403 when logged out.
+------------------------------------------------------------
+FINAL OBJECTIVE
+------------------------------------------------------------
+AffiliateSwarm AI must become:
+1. A public affiliate content website for visitors.
+2. A private admin-only control center for the business owner/team.
+Regular visitors should only read content and click product/blog links.
+Only approved admins should manage:
+- campaigns
+- products
+- AI agents
+- affiliate links
+- blog content
+- social publishing
+- analytics
+- credentials
+- settings
+Build this as a real working upgrade, not a mockup.
