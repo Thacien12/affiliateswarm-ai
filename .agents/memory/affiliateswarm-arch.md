@@ -50,3 +50,10 @@ Two `@types/react` versions resolve in the tree (e.g. 19.1.17 and 19.2.14). Impo
 
 ## OpenAI Integration
 `@workspace/integrations-openai-ai-server` must be in `artifacts/api-server/package.json` dependencies AND referenced in both `artifacts/api-server/tsconfig.json` and root `tsconfig.json`. Uses `AI_INTEGRATIONS_OPENAI_BASE_URL` + `AI_INTEGRATIONS_OPENAI_API_KEY` from Replit AI Integrations (not user secrets).
+
+## gpt-5-mini is a reasoning model — budget completion tokens generously
+`gpt-5-mini` spends `max_completion_tokens` on internal reasoning BEFORE emitting any output. A budget that looks fine for the visible answer can be fully consumed by reasoning, returning an EMPTY content string with `finish_reason="length"`. Long outputs (e.g. a Markdown blog article) need ~6000 tokens; even short JSON (a social caption) needs ~2000+. Short budgets (700–2000) silently yield empty/truncated JSON.
+
+**Why:** The AffiliateSwarm orchestrator's Blog Writer + Publisher returned 0 results with no errors — the writers got empty strings and returned null. Bumping budgets (blog 6000, social 2500) fixed it. Always pair JSON output with `response_format: { type: "json_object" }` so truncation surfaces as invalid JSON rather than garbage.
+
+**How to apply:** When an OpenAI call returns empty/invalid output, FIRST suspect token starvation — log `finish_reason` and raw length, then raise `max_completion_tokens`. Never silently `return null` on empty AI output; throw with `finish_reason` + length so the failure is visible.

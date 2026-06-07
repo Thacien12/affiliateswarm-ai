@@ -5,6 +5,7 @@ import credentialsRouter from "./credentials";
 import agentTrainingRouter from "./agent-training";
 import socialRouter from "./social";
 import approvalsRouter from "./approvals";
+import orchestratorRouter from "./orchestrator";
 import publicRouter from "./public";
 import authRouter from "./auth";
 import { requireAdmin } from "../middleware/requireAdmin";
@@ -20,5 +21,6 @@ router.use(credentialsRouter);
 router.use(agentTrainingRouter);
 router.use(socialRouter);
 router.use(approvalsRouter);
+router.use(orchestratorRouter);
 
 export default router;
