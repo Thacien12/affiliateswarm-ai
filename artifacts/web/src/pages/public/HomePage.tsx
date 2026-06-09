@@ -196,7 +196,7 @@ export function HomePage() {
 
       {/* Trending Products */}
       {!loading && products.length > 0 && (
-        <HScrollRow title="Trending Products" href="/pets">
+        <HScrollRow title="Trending Products" href="/trending">
           {products.map(p => <ProductCard key={p.id} product={p} />)}
         </HScrollRow>
       )}

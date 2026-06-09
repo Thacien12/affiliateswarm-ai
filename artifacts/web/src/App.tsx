@@ -28,6 +28,7 @@ import { AgentTraining } from "@/pages/AgentTraining";
 // Public layout + pages
 import { PublicLayout } from "@/components/PublicLayout";
 import { HomePage } from "@/pages/public/HomePage";
+import { TrendingPage } from "@/pages/public/TrendingPage";
 import { BlogPage } from "@/pages/public/BlogPage";
 import { BlogPostPage } from "@/pages/public/BlogPostPage";
 import { NichePage } from "@/pages/public/NichePage";
@@ -54,6 +55,7 @@ const PUBLIC_ROUTES = [
   { path: "/nostalgic-products/retro-tech", component: NichePage },
   { path: "/nostalgic-products/vintage-collectibles", component: NichePage },
   { path: "/nostalgic-products/classic-games", component: NichePage },
+  { path: "/trending", component: TrendingPage },
   { path: "/blog", component: BlogPage },
   { path: "/blog/:slug", component: BlogPostPage },
   { path: "/about", component: AboutPage },
