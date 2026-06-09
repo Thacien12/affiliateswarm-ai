@@ -57,3 +57,22 @@ Two `@types/react` versions resolve in the tree (e.g. 19.1.17 and 19.2.14). Impo
 **Why:** The AffiliateSwarm orchestrator's Blog Writer + Publisher returned 0 results with no errors — the writers got empty strings and returned null. Bumping budgets (blog 6000, social 2500) fixed it. Always pair JSON output with `response_format: { type: "json_object" }` so truncation surfaces as invalid JSON rather than garbage.
 
 **How to apply:** When an OpenAI call returns empty/invalid output, FIRST suspect token starvation — log `finish_reason` and raw length, then raise `max_completion_tokens`. Never silently `return null` on empty AI output; throw with `finish_reason` + length so the failure is visible.
+
+## Singleton "default" rows need a unique constraint, not get-or-create
+A get-or-create helper that does `SELECT … LIMIT 1; if none INSERT` races itself: the boot-time in-process scheduler tick and a concurrent HTTP request both saw no row and both inserted, producing TWO rows for the same logical singleton (`userId = "default"`).
+
+**Why:** There's an await gap between the existence check and the insert. Two callers interleave.
+
+**How to apply:** For any per-user/singleton row, put a UNIQUE constraint on the natural key (e.g. `userId`) in the Drizzle schema AND at the DB level, then make the helper idempotent: `insert(...).onConflictDoNothing({ target: table.userId })` followed by a `SELECT … ORDER BY id LIMIT 1`. Never rely on the LIMIT-1-then-insert pattern alone.
+
+## In-process scheduler caveats + run-lock
+Daily automation uses an in-process `setInterval` (15min) + initial `setTimeout` calling `runDueSchedule()`, guarded by a module-level `pipelineRunning` boolean set SYNCHRONOUSLY at the first line of `runPipeline` (before any await). That synchronous set is what makes the lock correct: a second concurrent caller throws "already in progress" before it can start.
+
+**Why:** Only one heavy agent pipeline should run at a time, and the once-per-UTC-day guard reads `lastRunAt`. The synchronous lock closes the TOCTOU window between checks and the run.
+
+**How to apply:** The in-process scheduler ONLY fires while the server process is alive. Autoscale deploys that scale to zero will NOT fire it reliably — for production daily runs use a Reserved VM / always-on deployment or Replit Scheduled Deployments hitting `/api/agents/schedule/run`. The lock is single-instance only; multi-instance needs an atomic DB claim (conditional UPDATE … RETURNING).
+
+## drizzle-kit push is interactive — it can block in CI/agent shells
+`pnpm --filter @workspace/db run push` (drizzle-kit) can hang on an interactive TTY prompt (e.g. `promptNamedWithSchemasConflict`) even with a force flag, with no way to answer from a non-interactive shell.
+
+**How to apply:** When push blocks, apply the DDL directly via SQL (`CREATE TABLE IF NOT EXISTS …`, `ALTER TABLE … ADD CONSTRAINT …`) through the code-execution `executeSql` helper, keeping the Drizzle schema file as the source of truth so types stay correct.

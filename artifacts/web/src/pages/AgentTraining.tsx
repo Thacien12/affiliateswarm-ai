@@ -1,6 +1,6 @@
 import { apiFetch } from '@/lib/authToken';
 import { useState, useEffect } from 'react';
-import { Save, CheckCircle, RefreshCw, Brain, Sliders } from 'lucide-react';
+import { Save, CheckCircle, RefreshCw, Brain, Sliders, CalendarClock, Play } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -143,6 +143,179 @@ function AgentForm({ agentName, defaults }: { agentName: string; defaults: typeo
   );
 }
 
+type Schedule = {
+  enabled: boolean;
+  blogsPerDay: number;
+  productsPerNiche: number;
+  runHourUtc: number;
+  lastRunAt: string | null;
+  lastRunSummary: string | null;
+  running: boolean;
+};
+
+function AutomationScheduleCard() {
+  const [sched, setSched] = useState<Schedule | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const r = await apiFetch(API('/agents/schedule'));
+      if (r.ok) setSched(await r.json());
+      else setError('Could not load schedule');
+    } catch {
+      setError('Could not load schedule');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const save = async (patch: Partial<Schedule>) => {
+    if (!sched) return;
+    setSaving(true);
+    setError(null);
+    const next = { ...sched, ...patch };
+    setSched(next);
+    try {
+      const r = await apiFetch(API('/agents/schedule'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          enabled: next.enabled,
+          blogsPerDay: next.blogsPerDay,
+          productsPerNiche: next.productsPerNiche,
+          runHourUtc: next.runHourUtc,
+        }),
+      });
+      if (r.ok) setSched(await r.json());
+      else setError('Could not save schedule');
+    } catch {
+      setError('Could not save schedule');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const runNow = async () => {
+    setRunning(true);
+    setError(null);
+    try {
+      const r = await apiFetch(API('/agents/schedule/run'), { method: 'POST' });
+      if (!r.ok) {
+        const data = await r.json().catch(() => ({}));
+        setError(data?.error ?? 'Run failed');
+      }
+      await load();
+    } catch {
+      setError('Run failed');
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  let lastSummary: { blogPostsPublished?: number; productsPublished?: number; socialPostsPublished?: number } | null = null;
+  try {
+    lastSummary = sched?.lastRunSummary ? JSON.parse(sched.lastRunSummary) : null;
+  } catch {
+    lastSummary = null;
+  }
+
+  return (
+    <Card className="bg-card border-border">
+      <CardHeader>
+        <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+          <CalendarClock size={16} className="text-primary" /> Daily Automation Schedule
+        </CardTitle>
+        <p className="text-xs text-muted-foreground">
+          When enabled, the agents run automatically once per day: Product Scout adds trending products and the Publisher writes blog posts to your blog section.
+        </p>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        {error && <div className="rounded-md bg-destructive/10 border border-destructive/30 text-destructive text-xs p-2">{error}</div>}
+
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-sm font-medium text-foreground">Run agents automatically every day</div>
+            <div className="text-xs text-muted-foreground">
+              {sched?.enabled ? 'Automation is ON' : 'Automation is OFF'}
+              {sched?.running ? ' — a run is in progress…' : ''}
+            </div>
+          </div>
+          <Switch checked={!!sched?.enabled} disabled={loading || saving || !sched} onCheckedChange={(v) => save({ enabled: v })} />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-muted-foreground">Blog posts per day</label>
+            <Input
+              type="number"
+              min={1}
+              max={12}
+              value={sched?.blogsPerDay ?? 3}
+              disabled={loading || !sched}
+              onChange={(e) => setSched((s) => (s ? { ...s, blogsPerDay: Number(e.target.value) } : s))}
+              onBlur={() => sched && save({ blogsPerDay: Math.min(Math.max(sched.blogsPerDay || 1, 1), 12) })}
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-muted-foreground">Products per niche</label>
+            <Input
+              type="number"
+              min={1}
+              max={6}
+              value={sched?.productsPerNiche ?? 2}
+              disabled={loading || !sched}
+              onChange={(e) => setSched((s) => (s ? { ...s, productsPerNiche: Number(e.target.value) } : s))}
+              onBlur={() => sched && save({ productsPerNiche: Math.min(Math.max(sched.productsPerNiche || 1, 1), 6) })}
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-muted-foreground">Run hour (UTC)</label>
+            <Input
+              type="number"
+              min={0}
+              max={23}
+              value={sched?.runHourUtc ?? 9}
+              disabled={loading || !sched}
+              onChange={(e) => setSched((s) => (s ? { ...s, runHourUtc: Number(e.target.value) } : s))}
+              onBlur={() => sched && save({ runHourUtc: Math.min(Math.max(sched.runHourUtc || 0, 0), 23) })}
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-border pt-4">
+          <div className="text-xs text-muted-foreground">
+            {sched?.lastRunAt ? (
+              <>
+                Last run: {new Date(sched.lastRunAt).toLocaleString()}
+                {lastSummary && (
+                  <span className="ml-1">
+                    — {lastSummary.blogPostsPublished ?? 0} blogs, {lastSummary.productsPublished ?? 0} products
+                  </span>
+                )}
+              </>
+            ) : (
+              'Never run yet'
+            )}
+          </div>
+          <Button size="sm" onClick={runNow} disabled={running || !!sched?.running || !sched}>
+            {running ? <RefreshCw size={14} className="animate-spin mr-1" /> : <Play size={14} className="mr-1" />}
+            {running ? 'Running…' : 'Run now'}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function AgentTraining() {
   return (
     <div className="p-8 max-w-4xl mx-auto space-y-6">
@@ -159,6 +332,8 @@ export function AgentTraining() {
           Both agents default to Semi-Autopilot — they execute tasks but always pause for your approval before publishing or sending content anywhere. This can be changed per agent below.
         </p>
       </div>
+
+      <AutomationScheduleCard />
 
       <Tabs defaultValue="product-scout">
         <TabsList className="bg-card border border-border">

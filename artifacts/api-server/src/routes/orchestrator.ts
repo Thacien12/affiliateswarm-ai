@@ -8,9 +8,11 @@ import {
   publishingApprovalTable,
   socialAccountTable,
   agentActionLogTable,
+  automationScheduleTable,
 } from "@workspace/db";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { eq } from "drizzle-orm";
+import { logger } from "../lib/logger";
 
 const router = Router();
 
@@ -132,7 +134,7 @@ interface BlogResult {
   content: string;
 }
 
-async function writeBlog(nicheName: string, products: { title: string; price: string; commission: string }[]): Promise<BlogResult | null> {
+async function writeBlog(nicheName: string, products: { title: string; price: string; commission: string }[]): Promise<BlogResult> {
   const list = products.map((p) => `- ${p.title} (${p.price}, est. commission ${p.commission})`).join("\n");
   const prompt = `You are Blog Writer Agent for AffiliateSwarm AI. Write an SEO-friendly affiliate buying guide for the "${nicheName}" niche featuring these products:
 ${list}
@@ -226,17 +228,43 @@ async function logAction(values: {
   });
 }
 
-router.post("/agents/run-all", async (req, res) => {
-  const productsPerNiche = Math.min(Math.max(Number(req.body?.productsPerNiche) || 4, 1), 6);
+export interface PipelineSummary {
+  niches: string[];
+  productsDiscovered: number;
+  productsPublished: number;
+  blogPostsPublished: number;
+  socialPostsPublished: number;
+  socialPostsExported: number;
+  errors: string[];
+}
 
-  const summary = {
-    niches: [] as string[],
+let pipelineRunning = false;
+
+export function isPipelineRunning(): boolean {
+  return pipelineRunning;
+}
+
+export async function runPipeline(opts: {
+  productsPerNiche?: number;
+  blogTarget?: number;
+  trigger?: string;
+}): Promise<PipelineSummary> {
+  if (pipelineRunning) {
+    throw new Error("A pipeline run is already in progress");
+  }
+  pipelineRunning = true;
+
+  const productsPerNiche = Math.min(Math.max(Number(opts.productsPerNiche) || 4, 1), 6);
+  const blogTarget = Math.min(Math.max(Number(opts.blogTarget) || 3, 1), 12);
+
+  const summary: PipelineSummary = {
+    niches: [],
     productsDiscovered: 0,
     productsPublished: 0,
     blogPostsPublished: 0,
     socialPostsPublished: 0,
     socialPostsExported: 0,
-    errors: [] as string[],
+    errors: [],
   };
 
   try {
@@ -330,17 +358,24 @@ router.post("/agents/run-all", async (req, res) => {
       })
     );
 
-    // Phase 3: Blog Writer per niche (parallel), publish to home page blog
+    // Phase 3: Blog Writer — publish exactly blogTarget posts to the home page blog
+    const nichesWithProducts = promotedByNiche.filter((n) => n.promoted.length > 0);
+    const blogJobs: { niche: (typeof nichesWithProducts)[number]["niche"]; promoted: PromotedProduct[]; offset: number }[] = [];
+    for (let i = 0; i < blogTarget && nichesWithProducts.length > 0; i++) {
+      const nb = nichesWithProducts[i % nichesWithProducts.length];
+      blogJobs.push({ niche: nb.niche, promoted: nb.promoted, offset: Math.floor(i / nichesWithProducts.length) });
+    }
+
     await Promise.all(
-      promotedByNiche.map(async ({ niche, promoted }) => {
-        if (promoted.length === 0) return;
+      blogJobs.map(async ({ niche, promoted, offset }) => {
         try {
+          const shift = promoted.length > 0 ? offset % promoted.length : 0;
+          const rotated = shift > 0 ? [...promoted.slice(shift), ...promoted.slice(0, shift)] : promoted;
           const blog = await writeBlog(
             niche.name,
-            promoted.slice(0, 4).map((p) => ({ title: p.title, price: p.price, commission: p.commission }))
+            rotated.slice(0, 4).map((p) => ({ title: p.title, price: p.price, commission: p.commission }))
           );
-          if (!blog) return;
-          const featured = promoted[0];
+          const featured = rotated[0] ?? promoted[0];
           await db.insert(blogPostTable).values({
             productId: featured.id,
             nicheId: niche.id,
@@ -348,7 +383,7 @@ router.post("/agents/run-all", async (req, res) => {
             slug: uniqueSlug(blog.title),
             metaDescription: blog.metaDescription,
             excerpt: blog.excerpt,
-            featuredImage: pickImage(niche.slug, 0, 800, 450),
+            featuredImage: pickImage(niche.slug, offset, 800, 450),
             content: blog.content,
             affiliateDisclosure:
               "This post contains affiliate links. As an eBay Partner, we may earn from qualifying purchases at no extra cost to you.",
@@ -433,10 +468,123 @@ router.post("/agents/run-all", async (req, res) => {
       );
     }
 
-    res.json({ success: true, summary });
+    return summary;
   } catch (err: any) {
-    req.log.error({ err }, "run-all orchestrator failed");
-    res.status(500).json({ error: "Orchestrator failed", detail: String(err?.message ?? err), summary });
+    logger.error({ err }, "run-all orchestrator failed");
+    summary.errors.push(`Pipeline: ${String(err?.message ?? err)}`);
+    return summary;
+  } finally {
+    pipelineRunning = false;
+  }
+}
+
+async function getOrCreateSchedule() {
+  await db
+    .insert(automationScheduleTable)
+    .values({ userId: "default" })
+    .onConflictDoNothing({ target: automationScheduleTable.userId });
+  const rows = await db
+    .select()
+    .from(automationScheduleTable)
+    .where(eq(automationScheduleTable.userId, "default"))
+    .orderBy(automationScheduleTable.id)
+    .limit(1);
+  return rows[0];
+}
+
+/**
+ * Called by the background scheduler. Runs the full pipeline once per day,
+ * when enabled and the configured run hour (UTC) has passed and it has not
+ * already run today. Returns true if a run was started.
+ */
+export async function runDueSchedule(): Promise<boolean> {
+  const s = await getOrCreateSchedule();
+  if (!s.enabled || pipelineRunning) return false;
+
+  const now = new Date();
+  if (s.lastRunAt) {
+    const last = new Date(s.lastRunAt);
+    const sameUtcDay =
+      last.getUTCFullYear() === now.getUTCFullYear() &&
+      last.getUTCMonth() === now.getUTCMonth() &&
+      last.getUTCDate() === now.getUTCDate();
+    if (sameUtcDay) return false;
+  }
+  if (now.getUTCHours() < s.runHourUtc) return false;
+
+  logger.info(
+    { blogsPerDay: s.blogsPerDay, productsPerNiche: s.productsPerNiche },
+    "Running scheduled agent pipeline",
+  );
+  const summary = await runPipeline({
+    productsPerNiche: s.productsPerNiche,
+    blogTarget: s.blogsPerDay,
+    trigger: "schedule",
+  });
+  await db
+    .update(automationScheduleTable)
+    .set({ lastRunAt: new Date(), lastRunSummary: JSON.stringify(summary), updatedAt: new Date() })
+    .where(eq(automationScheduleTable.id, s.id));
+  return true;
+}
+
+router.post("/agents/run-all", async (req, res) => {
+  if (isPipelineRunning()) {
+    res.status(409).json({ error: "A pipeline run is already in progress" });
+    return;
+  }
+  try {
+    const summary = await runPipeline({
+      productsPerNiche: Number(req.body?.productsPerNiche) || 4,
+      blogTarget: Number(req.body?.blogTarget) || 3,
+      trigger: "manual",
+    });
+    res.json({ success: summary.errors.length === 0, summary });
+  } catch (err: any) {
+    req.log.error({ err }, "run-all failed");
+    res.status(500).json({ error: "Orchestrator failed", detail: String(err?.message ?? err) });
+  }
+});
+
+router.get("/agents/schedule", async (_req, res) => {
+  const s = await getOrCreateSchedule();
+  res.json({ ...s, running: isPipelineRunning() });
+});
+
+router.post("/agents/schedule", async (req, res) => {
+  const s = await getOrCreateSchedule();
+  const enabled = typeof req.body?.enabled === "boolean" ? req.body.enabled : s.enabled;
+  const blogsPerDay = Math.min(Math.max(Number(req.body?.blogsPerDay) || s.blogsPerDay, 1), 12);
+  const productsPerNiche = Math.min(Math.max(Number(req.body?.productsPerNiche) || s.productsPerNiche, 1), 6);
+  const rawHour = Number(req.body?.runHourUtc);
+  const runHourUtc = Math.min(Math.max(Number.isFinite(rawHour) ? rawHour : s.runHourUtc, 0), 23);
+  const [updated] = await db
+    .update(automationScheduleTable)
+    .set({ enabled, blogsPerDay, productsPerNiche, runHourUtc, updatedAt: new Date() })
+    .where(eq(automationScheduleTable.id, s.id))
+    .returning();
+  res.json({ ...updated, running: isPipelineRunning() });
+});
+
+router.post("/agents/schedule/run", async (_req, res) => {
+  if (isPipelineRunning()) {
+    res.status(409).json({ error: "A pipeline run is already in progress" });
+    return;
+  }
+  const s = await getOrCreateSchedule();
+  try {
+    const summary = await runPipeline({
+      productsPerNiche: s.productsPerNiche,
+      blogTarget: s.blogsPerDay,
+      trigger: "manual-schedule",
+    });
+    await db
+      .update(automationScheduleTable)
+      .set({ lastRunAt: new Date(), lastRunSummary: JSON.stringify(summary), updatedAt: new Date() })
+      .where(eq(automationScheduleTable.id, s.id));
+    res.json({ success: summary.errors.length === 0, summary });
+  } catch (err: any) {
+    res.status(500).json({ error: "Run failed", detail: String(err?.message ?? err) });
   }
 });
 
